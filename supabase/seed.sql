@@ -1,0 +1,2 @@
+-- Intentionally seed no accounts, tenants, transcripts or provider keys.
+-- Import fixtures/support.md in an approved local workspace.
