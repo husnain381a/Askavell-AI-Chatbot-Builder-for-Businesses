@@ -6,6 +6,10 @@ export async function GET() {
   if (!serviceConfigured()) return json({ status: "setup_required" }, 503);
   try {
     checkRuntime();
+  } catch {
+    return json({ status: "configuration_required" }, 503);
+  }
+  try {
     const { error } = await db()
       .from("businesses")
       .select("id", { head: true, count: "estimated" })

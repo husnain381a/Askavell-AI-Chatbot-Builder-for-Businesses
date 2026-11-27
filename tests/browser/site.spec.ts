@@ -181,7 +181,8 @@ test("desktop homepage, setup routes and integration guide", async ({
     page.request.get("/openapi.yaml").then((result) => result.ok()),
   ).resolves.toBe(true);
   await page.getByRole("link", { name: "Open workspace" }).click();
-  const connected = (await page.request.get("/api/health")).ok();
+  const health = await page.request.get("/api/health");
+  const connected = (await health.json()).status !== "setup_required";
   await expect(
     page.getByRole("heading", {
       name: connected

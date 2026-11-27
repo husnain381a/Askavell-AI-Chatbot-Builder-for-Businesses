@@ -8,6 +8,10 @@
 4. Set the Supabase Auth Site URL to `https://askavell.comova.live` and allow `https://askavell.comova.live/auth/callback` in Redirect URLs. Run the ingestion worker on a separate long-running host with the same production origin and access to the same Supabase and KMS resources. The deployment requirements below apply to both services.
 5. Once HTTPS resolves, verify the homepage, `/docs`, `/robots.txt`, `/sitemap.xml`, and `/api/health` on the custom domain. Add and verify that domain in Google Search Console and Bing Webmaster Tools, then submit `https://askavell.comova.live/sitemap.xml` in each. The sitemap includes the home and documentation pages. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [Bing Webmaster Tools](https://www.bing.com/webmasters/).
 
+If you launch on the Vercel domain first, use that HTTPS address in `APP_ORIGIN` and add its `/auth/callback` URL to Supabase Auth. Update both settings when the custom domain goes live. With Vercel system variables enabled, Askavell uses the deployment domain if `APP_ORIGIN` is unset. Redeploy after editing Vercel environment variables. [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables) · [Supabase Auth redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
+
+`/api/health` returns `setup_required` when Supabase variables are missing, `configuration_required` when runtime settings such as session signing or KMS are incomplete, and `unavailable` when the database readiness check fails.
+
 ## Runtime requirements
 
 1. Create or select a Supabase project with pgvector and pgmq available. Apply the checked-in migrations from a trusted CLI session after checking the target. Enable confirmed email, configure appropriate SMTP, and allow the public HTTPS /auth/callback. Test signup and recovery email links from your production domain.

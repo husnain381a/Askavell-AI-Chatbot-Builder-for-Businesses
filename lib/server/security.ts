@@ -10,7 +10,7 @@ import { EncryptCommand, DecryptCommand, KMSClient } from "@aws-sdk/client-kms";
 import { z } from "zod";
 import { AppError } from "../errors";
 import { id } from "../validation";
-import { appOrigin, production, secret32 } from "./env";
+import { appOrigin, production, secret32, trustedIpHeader } from "./env";
 import { runtime } from "./db";
 
 let kms: KMSClient | undefined;
@@ -145,7 +145,7 @@ export function sameOrigin(request: Request) {
     throw new AppError("forbidden");
 }
 export function ipKey(request: Request) {
-  const configured = process.env.TRUSTED_IP_HEADER;
+  const configured = trustedIpHeader();
   const raw = configured ? request.headers.get(configured) : null;
   if (production() && !raw) throw new AppError("unavailable");
   return digest(raw?.split(",")[0].trim().slice(0, 100) ?? "local");

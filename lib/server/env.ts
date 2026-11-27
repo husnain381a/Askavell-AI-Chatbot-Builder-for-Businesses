@@ -9,11 +9,18 @@ export function serviceConfigured() {
   return authConfigured() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 export function appOrigin() {
-  return new URL(process.env.APP_ORIGIN ?? "http://localhost:3000").origin;
+  const vercelHost = process.env.VERCEL_ENV === "production"
+    ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+    : process.env.VERCEL_URL;
+  return new URL(process.env.APP_ORIGIN || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000")).origin;
+}
+export function trustedIpHeader() {
+  return process.env.TRUSTED_IP_HEADER || (process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : undefined);
 }
 export function production() {
   return (
     process.env.RAG_ENV === "production" ||
+    (process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "development") ||
     appOrigin().startsWith("https:") ||
     (serviceConfigured() &&
       process.env.NODE_ENV === "production" &&
@@ -42,7 +49,7 @@ export function checkRuntime() {
       !appOrigin().startsWith("https:") ||
       !process.env.AWS_KMS_KEY_ID ||
       !process.env.AWS_REGION ||
-      !process.env.TRUSTED_IP_HEADER
+      !trustedIpHeader()
     )
       throw new AppError("not_configured");
   } else {
